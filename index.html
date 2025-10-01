@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaTeX to Word Equation Converter</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 32px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 24px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        #latexInput {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        #latexInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 140px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-section {
+            margin-top: 24px;
+        }
+
+        .preview-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        #preview {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mathmlOutput {
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e9ecef;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            #latexInput {
+                font-size: 14px;
+                padding: 14px;
+            }
+            
+            .footer {
+                margin-top: 16px;
+                padding-top: 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LaTeX to Word Equation Converter</h1>
+        
+        <div class="input-group">
+            <label for="latexInput">LaTeX Equation:</label>
+            <textarea id="latexInput" rows="4" 
+                      placeholder="Enter LaTeX code like: \sqrt{x^2 + y^2}"></textarea>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="convertToMathML()">Convert to MathML</button>
+            <button onclick="copyToClipboard()">Copy MathML</button>
+        </div>
+        
+        <div class="preview-section">
+            <div class="preview-title">Preview:</div>
+            <div id="preview">Your equation preview will appear here</div>
+        </div>
+        
+        <div class="footer">
+            Created by TofanVFX
+        </div>
+        
+        <div id="mathmlOutput"></div>
+    </div>
+    
+    <script>
+        function convertToMathML() {
+            const latex = document.getElementById('latexInput').value;
+            if (!latex) {
+                document.getElementById('preview').innerHTML = 'Your equation preview will appear here';
+                return;
+            }
+            
+            // Use MathJax to convert LaTeX to MathML
+            try {
+                const math = MathJax.tex2mml(latex);
+                document.getElementById('mathmlOutput').textContent = math;
+                document.getElementById('preview').innerHTML = 
+                    `\\(${latex}\\)`;
+                MathJax.typeset();
+            } catch (error) {
+                document.getElementById('preview').innerHTML = 'Invalid LaTeX syntax';
+                console.error('LaTeX conversion error:', error);
+            }
+        }
+        
+        function copyToClipboard() {
+            const mathml = document.getElementById('mathmlOutput').textContent;
+            if (mathml) {
+                navigator.clipboard.writeText(mathml).then(() => {
+                    alert('MathML copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    alert('Failed to copy to clipboard. Please try again.');
+                });
+            } else {
+                alert('Please convert LaTeX to MathML first!');
+            }
+        }
+        
+        // Auto-preview as user types (with debounce)
+        let previewTimeout;
+        document.getElementById('latexInput').addEventListener('input', function() {
+            clearTimeout(previewTimeout);
+            previewTimeout = setTimeout(() => {
+                convertToMathML();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
